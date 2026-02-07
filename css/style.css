@@ -870,6 +870,7 @@ input.color-field:focus {
   gap: 2rem;
   padding: 2rem;
   align-items: center;
+  overflow-y: auto;
 }
 
 .gradient-preview {
@@ -954,6 +955,7 @@ input.color-field:focus {
   gap: 2rem;
   padding: 2rem;
   align-items: center;
+  overflow-y: auto;
 }
 
 .shadow-preview-container {
