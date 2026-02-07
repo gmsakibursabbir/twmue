@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>twmue - Mars Runner</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+        /* ============ PIXEL ART GAME STYLES ============ */
+        :root {
+            --pixel: 4px;
+            --color-primary: #6EFFFC;
+            --color-primary-dark: #4dd9d6;
+            --color-alien: #39ff14;
+            --color-alien-dark: #2ecc0f;
+            --color-bg: #1a0a2e;
+            --color-ground: #a0522d;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            height: 380px;
+            /* Taller for better view */
+            position: relative;
+            background: linear-gradient(to bottom, #050308 0%, #1a0b2e 40%, #2d1b4e 80%, #4a2b5e 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 4px solid #2a2a40;
+            box-shadow:
+                0 0 0 4px #0a0612,
+                0 0 20px rgba(110, 255, 252, 0.1),
+                inset 0 0 100px rgba(0, 0, 0, 0.5);
+            image-rendering: pixelated;
+        }
+
+        /* ============ JUICE & POLISH ============ */
+        @keyframes shake {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            20% {
+                transform: translate(-4px, 4px);
+            }
+
+            40% {
+                transform: translate(4px, -4px);
+            }
+
+            60% {
+                transform: translate(-4px, 0);
+            }
+
+            80% {
+                transform: translate(4px, 0);
+            }
+
+            100% {
+                transform: translate(0, 0);
+            }
+        }
+
+        .shake-effect {
+            animation: shake 0.4s cubic-bezier(.36, .07, .19, .97) both;
+        }
+
+        /* Squash and Stretch */
+        .player-visual {
+            transition: transform 0.1s;
+            transform-origin: bottom center;
+        }
+
+        .player.jumping .player-visual {
+            transform: scaleX(0.8) scaleY(1.2);
+        }
+
+        .player.landing .player-visual {
+            transform: scaleX(1.3) scaleY(0.7);
+        }
+
+        /* ============ PARALLAX BACKGROUND LAYERS ============ */
+
+        /* Distant Stars - Slowest */
+        .bg-layer-1 {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(1px 1px at 20px 30px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(1px 1px at 40px 70px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(1px 1px at 50px 160px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(1px 1px at 90px 40px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(1px 1px at 130px 80px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(1px 1px at 160px 120px, #ffffff, rgba(0, 0, 0, 0));
+            background-size: 200px 200px;
+            opacity: 0.6;
+            animation: slideBg 120s linear infinite;
+        }
+
+        /* Closer Stars - Medium Slow */
+        .bg-layer-2 {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(2px 2px at 50px 100px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(2px 2px at 150px 50px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(2px 2px at 250px 140px, #ffffff, rgba(0, 0, 0, 0));
+            background-size: 350px 350px;
+            opacity: 0.8;
+            animation: slideBg 60s linear infinite;
+        }
+
+        /* Distant Planets/Moons - Fixed but stylish */
+        .bg-layer-3 {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .bg-layer-3::before {
+            content: '';
+            /* Big Planet */
+            position: absolute;
+            top: 40px;
+            right: 80px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b, #8a2be2);
+            box-shadow:
+                inset -8px -8px 0 rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(255, 107, 107, 0.4);
+            opacity: 0.8;
+        }
+
+        .bg-layer-3::after {
+            content: '';
+            /* Small Moon */
+            position: absolute;
+            top: 120px;
+            right: 180px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #6EFFFC;
+            box-shadow: 0 0 10px rgba(110, 255, 252, 0.6);
+            opacity: 0.6;
+        }
+
+        /* Rolling Dunes - Fast Background */
+        .bg-layer-4 {
+            position: absolute;
+            bottom: 32px;
+            left: 0;
+            width: 200%;
+            height: 60px;
+            background: repeating-linear-gradient(90deg,
+                    transparent 0, transparent 50px,
+                    rgba(100, 50, 80, 0.3) 50px, rgba(100, 50, 80, 0.3) 100px);
+            mask-image: linear-gradient(to top, black, transparent);
+            -webkit-mask-image: linear-gradient(to top, black, transparent);
+            animation: slideBg 20s linear infinite;
+        }
+
+        @keyframes slideBg {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* Detailed Rocky Ground */
+        .ground {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 32px;
+            background: #3e2723;
+            /* Top grass/rock line */
+            border-top: 4px solid #795548;
+            box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.3);
+            image-rendering: pixelated;
+        }
+
+        /* Ground Textures - Pebbles/Cracks */
+        .ground::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(90deg, transparent 50%, rgba(255, 255, 255, 0.1) 50%),
+                linear-gradient(transparent 50%, rgba(0, 0, 0, 0.1) 50%);
+            background-size: 16px 16px, 16px 16px;
+            opacity: 0.5;
+        }
+
+
+
+
+        /* ============ CHIBI SPACE DINO - 2 FRAME ANIMATION ============ */
+        :root {
+            --dino-skin: #6EFFFC;
+            /* Bright Cyan */
+            --dino-belly: #E0FFFF;
+            /* Pale Cyan/White */
+            --dino-dark: #3AAFAC;
+            /* Shadow 1 */
+            --dino-outline: #226666;
+            /* Deep Teal Outline */
+            --helmet-glass: rgba(200, 240, 255, 0.4);
+            --helmet-shine: rgba(255, 255, 255, 0.9);
+            --helmet-rim: #778899;
+        }
+
+        .player {
+            position: absolute;
+            bottom: 28px;
+            left: 60px;
+            width: 56px;
+            /* Slightly smaller for chibi look */
+            height: 56px;
+            z-index: 10;
+            image-rendering: pixelated;
+        }
+
+        .pixel-raptor {
+            width: 56px;
+            height: 56px;
+            position: relative;
+        }
+
+        /* Frame 1 - Running */
+        .pixel-raptor .frame1,
+        .pixel-raptor .frame2 {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            top: 0;
+            left: 0;
+        }
+
+        .pixel-raptor .frame1::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--dino-skin);
+            box-shadow:
+                /* ===== HELMET (Glass Dome) ===== */
+                20px -8px 0 var(--helmet-glass), 24px -8px 0 var(--helmet-glass), 28px -8px 0 var(--helmet-glass), 32px -8px 0 var(--helmet-glass),
+                16px -4px 0 var(--helmet-glass), 20px -4px 0 var(--helmet-glass), 24px -4px 0 var(--helmet-glass), 28px -4px 0 var(--helmet-glass), 32px -4px 0 var(--helmet-glass), 36px -4px 0 var(--helmet-glass),
+                /* Shine */
+                20px -4px 0 var(--helmet-shine), 24px -8px 0 var(--helmet-shine),
+
+                /* ===== HEAD (Chibi Style) ===== */
+                /* Top Head */
+                20px 0 0 var(--dino-skin), 24px 0 0 var(--dino-skin), 28px 0 0 var(--dino-skin), 32px 0 0 var(--dino-skin),
+                /* Eye Level */
+                16px 4px 0 var(--dino-skin), 20px 4px 0 var(--dino-skin), 24px 4px 0 #ffffff, 28px 4px 0 #000000, 32px 4px 0 var(--dino-skin), 36px 4px 0 var(--dino-skin),
+                /* Cheek/Mouth Level */
+                16px 8px 0 var(--dino-skin), 20px 8px 0 #ffaaaa, 24px 8px 0 var(--dino-skin), 28px 8px 0 var(--dino-skin), 32px 8px 0 var(--dino-skin), 36px 8px 0 var(--dino-skin),
+                /* Jaw/Chin */
+                20px 12px 0 var(--dino-skin), 24px 12px 0 var(--dino-skin), 28px 12px 0 var(--dino-skin), 32px 12px 0 var(--dino-skin),
+
+                /* ===== HELMET RIM ===== */
+                12px 16px 0 var(--helmet-rim), 16px 16px 0 var(--helmet-rim), 20px 16px 0 var(--helmet-rim), 24px 16px 0 var(--helmet-rim), 28px 16px 0 var(--helmet-rim), 32px 16px 0 var(--helmet-rim), 36px 16px 0 var(--helmet-rim),
+
+                /* ===== BODY (Small & Cute) ===== */
+                16px 20px 0 var(--dino-skin), 20px 20px 0 var(--dino-belly), 24px 20px 0 var(--dino-belly), 28px 20px 0 var(--dino-skin),
+                16px 24px 0 var(--dino-skin), 20px 24px 0 var(--dino-belly), 24px 24px 0 var(--dino-belly), 28px 24px 0 var(--dino-skin),
+                /* Tail Stub */
+                12px 24px 0 var(--dino-skin), 8px 20px 0 var(--dino-skin),
+
+                /* ===== ARMS (Tiny) ===== */
+                28px 24px 0 var(--dino-skin), 32px 24px 0 var(--dino-skin),
+
+                /* ===== LEGS Frame 1 (Run) ===== */
+                /* Back Leg */
+                12px 28px 0 var(--dino-dark), 12px 32px 0 var(--dino-dark),
+                /* Front Leg */
+                24px 28px 0 var(--dino-skin), 28px 32px 0 var(--dino-skin);
+
+            filter: drop-shadow(0 0 4px rgba(110, 255, 252, 0.4));
+        }
+
+
+
+        /* Frame 2 - Right leg forward */
+        .pixel-raptor .frame2::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--dino-skin);
+            box-shadow:
+                /* ===== HELMET (Glass Dome) ===== */
+                20px -8px 0 var(--helmet-glass), 24px -8px 0 var(--helmet-glass), 28px -8px 0 var(--helmet-glass), 32px -8px 0 var(--helmet-glass),
+                16px -4px 0 var(--helmet-glass), 20px -4px 0 var(--helmet-glass), 24px -4px 0 var(--helmet-glass), 28px -4px 0 var(--helmet-glass), 32px -4px 0 var(--helmet-glass), 36px -4px 0 var(--helmet-glass),
+                /* Shine */
+                20px -4px 0 var(--helmet-shine), 24px -8px 0 var(--helmet-shine),
+
+                /* ===== HEAD (Chibi Style) ===== */
+                /* Top Head */
+                20px 0 0 var(--dino-skin), 24px 0 0 var(--dino-skin), 28px 0 0 var(--dino-skin), 32px 0 0 var(--dino-skin),
+                /* Eye Level */
+                16px 4px 0 var(--dino-skin), 20px 4px 0 var(--dino-skin), 24px 4px 0 #ffffff, 28px 4px 0 #000000, 32px 4px 0 var(--dino-skin), 36px 4px 0 var(--dino-skin),
+                /* Cheek/Mouth Level */
+                16px 8px 0 var(--dino-skin), 20px 8px 0 #ffaaaa, 24px 8px 0 var(--dino-skin), 28px 8px 0 var(--dino-skin), 32px 8px 0 var(--dino-skin), 36px 8px 0 var(--dino-skin),
+                /* Jaw/Chin */
+                20px 12px 0 var(--dino-skin), 24px 12px 0 var(--dino-skin), 28px 12px 0 var(--dino-skin), 32px 12px 0 var(--dino-skin),
+
+                /* ===== HELMET RIM ===== */
+                12px 16px 0 var(--helmet-rim), 16px 16px 0 var(--helmet-rim), 20px 16px 0 var(--helmet-rim), 24px 16px 0 var(--helmet-rim), 28px 16px 0 var(--helmet-rim), 32px 16px 0 var(--helmet-rim), 36px 16px 0 var(--helmet-rim),
+
+                /* ===== BODY (Small & Cute) ===== */
+                16px 20px 0 var(--dino-skin), 20px 20px 0 var(--dino-belly), 24px 20px 0 var(--dino-belly), 28px 20px 0 var(--dino-skin),
+                16px 24px 0 var(--dino-skin), 20px 24px 0 var(--dino-belly), 24px 24px 0 var(--dino-belly), 28px 24px 0 var(--dino-skin),
+                /* Tail Stub */
+                12px 24px 0 var(--dino-skin), 8px 20px 0 var(--dino-skin),
+
+                /* ===== ARMS (Tiny) ===== */
+                28px 24px 0 var(--dino-skin), 32px 24px 0 var(--dino-skin),
+
+                /* ===== LEGS Frame 2 (Run) ===== */
+                /* Front Leg */
+                24px 28px 0 var(--dino-dark), 24px 32px 0 var(--dino-dark),
+                /* Back Leg */
+                12px 28px 0 var(--dino-skin), 8px 32px 0 var(--dino-skin);
+
+            filter: drop-shadow(0 0 4px rgba(110, 255, 252, 0.4));
+        }
+
+        /* Running animation - swap frames */
+        .pixel-raptor .frame1 {
+            opacity: 1;
+        }
+
+        .pixel-raptor .frame2 {
+            opacity: 0;
+        }
+
+        .player.running .pixel-raptor .frame1 {
+            animation: frameToggle 0.15s steps(1) infinite;
+        }
+
+        .player.running .pixel-raptor .frame2 {
+            animation: frameToggle 0.15s steps(1) infinite reverse;
+        }
+
+        @keyframes frameToggle {
+
+            0%,
+            49% {
+                opacity: 1;
+            }
+
+            50%,
+            100% {
+                opacity: 0;
+            }
+        }
+
+        /* Jump pose - legs tucked */
+        .player.jumping .pixel-raptor .frame1,
+        .player.jumping .pixel-raptor .frame2 {
+            display: none;
+        }
+
+        .player.jumping .pixel-raptor::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--dino-skin);
+            box-shadow:
+                /* ===== HELMET (Glass Dome) ===== */
+                20px -8px 0 var(--helmet-glass), 24px -8px 0 var(--helmet-glass), 28px -8px 0 var(--helmet-glass), 32px -8px 0 var(--helmet-glass),
+                16px -4px 0 var(--helmet-glass), 20px -4px 0 var(--helmet-glass), 24px -4px 0 var(--helmet-glass), 28px -4px 0 var(--helmet-glass), 32px -4px 0 var(--helmet-glass), 36px -4px 0 var(--helmet-glass),
+                /* Shine */
+                20px -4px 0 var(--helmet-shine), 24px -8px 0 var(--helmet-shine),
+
+                /* ===== HEAD (Chibi Style) ===== */
+                /* Top Head */
+                20px 0 0 var(--dino-skin), 24px 0 0 var(--dino-skin), 28px 0 0 var(--dino-skin), 32px 0 0 var(--dino-skin),
+                /* Eye Level */
+                16px 4px 0 var(--dino-skin), 20px 4px 0 var(--dino-skin), 24px 4px 0 #ffffff, 28px 4px 0 #000000, 32px 4px 0 var(--dino-skin), 36px 4px 0 var(--dino-skin),
+                /* Cheek/Mouth Level */
+                16px 8px 0 var(--dino-skin), 20px 8px 0 #ffaaaa, 24px 8px 0 var(--dino-skin), 28px 8px 0 var(--dino-skin), 32px 8px 0 var(--dino-skin), 36px 8px 0 var(--dino-skin),
+                /* Jaw/Chin */
+                20px 12px 0 var(--dino-skin), 24px 12px 0 var(--dino-skin), 28px 12px 0 var(--dino-skin), 32px 12px 0 var(--dino-skin),
+
+                /* ===== HELMET RIM ===== */
+                12px 16px 0 var(--helmet-rim), 16px 16px 0 var(--helmet-rim), 20px 16px 0 var(--helmet-rim), 24px 16px 0 var(--helmet-rim), 28px 16px 0 var(--helmet-rim), 32px 16px 0 var(--helmet-rim), 36px 16px 0 var(--helmet-rim),
+
+                /* ===== BODY (Small & Cute) ===== */
+                16px 20px 0 var(--dino-skin), 20px 20px 0 var(--dino-belly), 24px 20px 0 var(--dino-belly), 28px 20px 0 var(--dino-skin),
+                16px 24px 0 var(--dino-skin), 20px 24px 0 var(--dino-belly), 24px 24px 0 var(--dino-belly), 28px 24px 0 var(--dino-skin),
+                /* Tail Stub */
+                12px 24px 0 var(--dino-skin), 8px 20px 0 var(--dino-skin),
+
+                /* ===== ARMS (Raised) ===== */
+                28px 16px 0 var(--dino-skin), 32px 12px 0 var(--dino-skin),
+
+                /* ===== LEGS (Tucked) ===== */
+                16px 28px 0 var(--dino-skin), 24px 28px 0 var(--dino-dark);
+
+            filter: drop-shadow(0 0 4px rgba(110, 255, 252, 0.4));
+        }
+
+        /* Duck pose - squashed */
+        .player.ducking .pixel-raptor .frame1,
+        .player.ducking .pixel-raptor .frame2 {
+            display: none;
+        }
+
+        .player.ducking .pixel-raptor::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--dino-skin);
+            box-shadow:
+                /* ===== HELMET (Squashed) ===== */
+                20px 0px 0 var(--helmet-glass), 24px 0px 0 var(--helmet-glass), 28px 0px 0 var(--helmet-glass), 32px 0px 0 var(--helmet-glass),
+                16px 4px 0 var(--helmet-glass), 20px 4px 0 var(--helmet-glass), 24px 4px 0 var(--helmet-glass), 28px 4px 0 var(--helmet-glass), 32px 4px 0 var(--helmet-glass), 36px 4px 0 var(--helmet-glass),
+                /* Shine */
+                20px 2px 0 var(--helmet-shine), 24px 0px 0 var(--helmet-shine),
+
+                /* ===== HEAD (Squashed) ===== */
+                /* Eye Level */
+                16px 8px 0 var(--dino-skin), 20px 8px 0 var(--dino-skin), 24px 8px 0 #ffffff, 28px 8px 0 #000000, 32px 8px 0 var(--dino-skin), 36px 8px 0 var(--dino-skin),
+                /* Cheek/Mouth Level */
+                16px 12px 0 var(--dino-skin), 20px 12px 0 #ffaaaa, 24px 12px 0 var(--dino-skin), 28px 12px 0 var(--dino-skin), 32px 12px 0 var(--dino-skin), 36px 12px 0 var(--dino-skin),
+
+                /* ===== HELMET RIM ===== */
+                12px 16px 0 var(--helmet-rim), 16px 16px 0 var(--helmet-rim), 20px 16px 0 var(--helmet-rim), 24px 16px 0 var(--helmet-rim), 28px 16px 0 var(--helmet-rim), 32px 16px 0 var(--helmet-rim), 36px 16px 0 var(--helmet-rim),
+
+                /* ===== BODY (Flat) ===== */
+                16px 20px 0 var(--dino-skin), 20px 20px 0 var(--dino-belly), 24px 20px 0 var(--dino-belly), 28px 20px 0 var(--dino-skin),
+                /* Tail */
+                8px 20px 0 var(--dino-skin), 4px 20px 0 var(--dino-skin),
+
+                /* ===== LEGS (Flat) ===== */
+                16px 24px 0 var(--dino-skin), 28px 24px 0 var(--dino-skin);
+
+            filter: drop-shadow(0 0 4px rgba(110, 255, 252, 0.4));
+        }
+
+
+        .player.ducking {
+            height: 32px !important;
+        }
+
+        /* Shield effect */
+        .player.shield-active .pixel-raptor::before,
+        .player.shield-active .pixel-raptor::after {
+            filter: drop-shadow(0 0 15px rgba(110, 255, 252, 1)) drop-shadow(0 0 30px rgba(110, 255, 252, 0.7)) !important;
+        }
+
+        /* ============ PIXEL ALIEN SLIME - ANIMATED ============ */
+        .obstacle {
+            position: absolute;
+            bottom: 28px;
+            z-index: 5;
+            image-rendering: pixelated;
+        }
+
+        .pixel-slime {
+            width: 36px;
+            height: 32px;
+            position: relative;
+        }
+
+        .pixel-slime .slime-frame1,
+        .pixel-slime .slime-frame2 {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+        }
+
+        /* Slime frame 1 - normal */
+
+        /* Slime frame 1 - normal */
+        .pixel-slime .slime-frame1::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--color-alien);
+            box-shadow:
+                /* Top */
+                12px 0 0 var(--color-alien), 16px 0 0 var(--color-alien), 20px 0 0 var(--color-alien),
+                /* Row 2 */
+                8px 4px 0 var(--color-alien), 12px 4px 0 var(--color-alien), 16px 4px 0 var(--color-alien), 20px 4px 0 var(--color-alien), 24px 4px 0 var(--color-alien),
+                /* Row 3 - eyes (Angry) */
+                4px 8px 0 var(--color-alien), 8px 8px 0 var(--color-alien), 12px 8px 0 #fff, 16px 8px 0 var(--color-alien), 20px 8px 0 #fff, 24px 8px 0 var(--color-alien), 28px 8px 0 var(--color-alien),
+                /* Pupils (Black) */
+                14px 8px 0 #000, 22px 8px 0 #000,
+                /* Row 4 */
+                4px 12px 0 var(--color-alien), 8px 12px 0 var(--color-alien), 12px 12px 0 var(--color-alien), 16px 12px 0 var(--color-alien), 20px 12px 0 var(--color-alien), 24px 12px 0 var(--color-alien), 28px 12px 0 var(--color-alien),
+                /* Row 5 - mouth */
+                0px 16px 0 var(--color-alien), 4px 16px 0 var(--color-alien), 8px 16px 0 var(--color-alien), 12px 16px 0 var(--color-alien-dark), 16px 16px 0 var(--color-alien-dark), 20px 16px 0 var(--color-alien-dark), 24px 16px 0 var(--color-alien), 28px 16px 0 var(--color-alien), 32px 16px 0 var(--color-alien),
+                /* Row 6 */
+                0px 20px 0 var(--color-alien), 4px 20px 0 var(--color-alien), 8px 20px 0 var(--color-alien), 12px 20px 0 var(--color-alien), 16px 20px 0 var(--color-alien), 20px 20px 0 var(--color-alien), 24px 20px 0 var(--color-alien), 28px 20px 0 var(--color-alien), 32px 20px 0 var(--color-alien),
+                /* Bottom - feet */
+                0px 24px 0 var(--color-alien), 8px 24px 0 var(--color-alien), 24px 24px 0 var(--color-alien), 32px 24px 0 var(--color-alien);
+            filter: drop-shadow(0 0 8px rgba(255, 68, 68, 0.6));
+        }
+
+        /* Slime frame 2 - squished */
+        .pixel-slime .slime-frame2::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--color-alien);
+            box-shadow:
+                /* Wider, shorter */
+                8px 4px 0 var(--color-alien), 12px 4px 0 var(--color-alien), 16px 4px 0 var(--color-alien), 20px 4px 0 var(--color-alien), 24px 4px 0 var(--color-alien),
+                4px 8px 0 var(--color-alien), 8px 8px 0 var(--color-alien), 12px 8px 0 #fff, 16px 8px 0 var(--color-alien), 20px 8px 0 #fff, 24px 8px 0 var(--color-alien), 28px 8px 0 var(--color-alien),
+                0px 12px 0 var(--color-alien), 4px 12px 0 var(--color-alien), 8px 12px 0 var(--color-alien), 12px 12px 0 var(--color-alien), 16px 12px 0 var(--color-alien), 20px 12px 0 var(--color-alien), 24px 12px 0 var(--color-alien), 28px 12px 0 var(--color-alien), 32px 12px 0 var(--color-alien),
+                0px 16px 0 var(--color-alien), 4px 16px 0 var(--color-alien), 8px 16px 0 var(--color-alien), 12px 16px 0 var(--color-alien-dark), 16px 16px 0 var(--color-alien-dark), 20px 16px 0 var(--color-alien-dark), 24px 16px 0 var(--color-alien), 28px 16px 0 var(--color-alien), 32px 16px 0 var(--color-alien),
+                -4px 20px 0 var(--color-alien), 0px 20px 0 var(--color-alien), 4px 20px 0 var(--color-alien), 8px 20px 0 var(--color-alien), 12px 20px 0 var(--color-alien), 16px 20px 0 var(--color-alien), 20px 20px 0 var(--color-alien), 24px 20px 0 var(--color-alien), 28px 20px 0 var(--color-alien), 32px 20px 0 var(--color-alien), 36px 20px 0 var(--color-alien);
+            filter: drop-shadow(0 0 8px rgba(255, 68, 68, 0.6));
+        }
+
+        .pixel-slime .slime-frame1 {
+            opacity: 1;
+        }
+
+        .pixel-slime .slime-frame2 {
+            opacity: 0;
+        }
+
+        .pixel-slime .slime-frame1 {
+            animation: frameToggle 0.25s steps(1) infinite;
+        }
+
+        .pixel-slime .slime-frame2 {
+            animation: frameToggle 0.25s steps(1) infinite reverse;
+        }
+
+        /* ============ PIXEL UFO - ANIMATED ============ */
+        .pixel-ufo {
+            width: 44px;
+            height: 28px;
+            position: relative;
+        }
+
+        .obstacle.ufo-type {
+            bottom: 80px;
+        }
+
+        .pixel-ufo::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--color-primary);
+            box-shadow:
+                /* Dome */
+                16px 0 0 var(--color-primary-dark), 20px 0 0 var(--color-primary-dark), 24px 0 0 var(--color-primary-dark),
+                12px 4px 0 var(--color-primary), 16px 4px 0 var(--color-primary-dark), 20px 4px 0 var(--color-primary-dark), 24px 4px 0 var(--color-primary-dark), 28px 4px 0 var(--color-primary),
+                /* Body */
+                4px 8px 0 var(--color-primary), 8px 8px 0 var(--color-primary), 12px 8px 0 var(--color-primary), 16px 8px 0 var(--color-primary), 20px 8px 0 var(--color-primary), 24px 8px 0 var(--color-primary), 28px 8px 0 var(--color-primary), 32px 8px 0 var(--color-primary), 36px 8px 0 var(--color-primary),
+                0px 12px 0 var(--color-primary), 4px 12px 0 var(--color-primary), 8px 12px 0 var(--color-primary), 12px 12px 0 var(--color-primary), 16px 12px 0 var(--color-primary), 20px 12px 0 var(--color-primary), 24px 12px 0 var(--color-primary), 28px 12px 0 var(--color-primary), 32px 12px 0 var(--color-primary), 36px 12px 0 var(--color-primary), 40px 12px 0 var(--color-primary),
+                /* Bottom with lights */
+                8px 16px 0 var(--color-primary), 12px 16px 0 var(--color-primary), 16px 16px 0 var(--color-primary), 20px 16px 0 var(--color-primary), 24px 16px 0 var(--color-primary), 28px 16px 0 var(--color-primary), 32px 16px 0 var(--color-primary);
+            filter: drop-shadow(0 0 8px rgba(110, 255, 252, 0.5));
+        }
+
+        /* UFO lights animation */
+        .pixel-ufo::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            box-shadow:
+                8px 16px 0 #ff6b6b,
+                20px 16px 0 #ff6b6b,
+                32px 16px 0 #ff6b6b;
+            animation: ufoLights 0.3s steps(2) infinite;
+        }
+
+        @keyframes ufoLights {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* UFO hover */
+        .pixel-ufo {
+            animation: ufoHover 0.4s steps(2) infinite;
+        }
+
+        @keyframes ufoHover {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        /* ============ HUD ============ */
+        .game-hud {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+            z-index: 20;
+        }
+
+        .score-display {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 14px;
+            color: var(--color-primary);
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .high-score {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: rgba(110, 255, 252, 0.5);
+        }
+
+        /* ============ OVERLAYS ============ */
+        .game-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 6, 18, 0.92);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            z-index: 30;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+        }
+
+        .game-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .game-over-text {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 18px;
+            color: #ff6b6b;
+            text-shadow: 3px 3px 0 #000;
+            animation: gameOverPulse 0.5s steps(2) infinite;
+        }
+
+        @keyframes gameOverPulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        .final-score {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: var(--color-primary);
+        }
+
+        .restart-btn {
+            margin-top: 8px;
+            padding: 12px 24px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            background: #000;
+            border: 3px solid var(--color-primary);
+            color: var(--color-primary);
+            cursor: pointer;
+            transition: all 0.1s ease;
+            image-rendering: pixelated;
+        }
+
+        .restart-btn:hover {
+            background: var(--color-primary);
+            color: #000;
+        }
+
+        /* Start screen */
+        .start-screen {
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 6, 18, 0.88);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            z-index: 30;
+        }
+
+        .start-screen.hidden {
+            display: none;
+        }
+
+        .start-text {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 16px;
+            color: var(--color-primary);
+            text-shadow: 3px 3px 0 #000;
+            animation: titlePulse 1s steps(2) infinite;
+        }
+
+        @keyframes titlePulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .instruction {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: rgba(255, 255, 255, 0.75);
+            text-align: center;
+            line-height: 2;
+        }
+
+        /* Mobile controls */
+        .mobile-controls {
+            display: none;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .jump-btn {
+            padding: 16px 48px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 12px;
+            background: #000;
+            border: 3px solid var(--color-primary);
+            color: var(--color-primary);
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .jump-btn:active {
+            background: var(--color-primary);
+            color: #000;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-controls {
+                display: flex;
+            }
+
+            .game-container {
+                height: 180px;
+            }
+        }
+
+        .keyboard-hint {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .keyboard-hint kbd {
+            background: rgba(110, 255, 252, 0.15);
+            padding: 4px 8px;
+            border: 2px solid var(--color-primary);
+            color: var(--color-primary);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="nav-menu">
+        <div class="nav-content">
+            <a href="index.html" class="nav-link">Tailwind Converter</a>
+            <a href="units.html" class="nav-link">Unit Converter</a>
+            <a href="svg.html" class="nav-link">SVG Editor</a>
+            <a href="colors.html" class="nav-link">Color Converter</a>
+            <a href="gradient.html" class="nav-link">Gradient</a>
+            <a href="shadow.html" class="nav-link">Box Shadow</a>
+            <a href="lorem.html" class="nav-link">Lorem Ipsum</a>
+            <a href="game.html" class="nav-link active">Game</a>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">twmue</div>
+            <div class="tagline" style="font-family: 'Press Start 2P', monospace; font-size: 12px;">MARS RUNNER</div>
+            <div class="brand-badge">Tools We Must Use Everyday</div>
+        </header>
+
+        <main class="panel"
+            style="padding: 2rem; display: flex; flex-direction: column; align-items: center; gap: 1.5rem;">
+
+            <div class="game-container" id="game">
+                <!-- Parallax Background Layers -->
+                <div class="bg-layer-1"></div>
+                <div class="bg-layer-2"></div>
+                <div class="bg-layer-3"></div>
+                <div class="bg-layer-4"></div>
+
+                <div class="ground" id="ground"></div>
+
+
+                <!-- Pixel Velociraptor Player with 2 animation frames -->
+                <div class="player running" id="player">
+                    <div class="player-visual">
+                        <div class="pixel-raptor">
+                            <div class="frame1"></div>
+                            <div class="frame2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HUD -->
+                <div class="game-hud">
+                    <div class="score-display" id="score">00000</div>
+                    <div class="high-score" id="high-score">HI 00000</div>
+                </div>
+
+                <!-- Start Screen -->
+                <div class="start-screen" id="start-screen">
+                    <div class="start-text">MARS RUNNER</div>
+                    <div class="instruction">PRESS SPACE TO START</div>
+                    <div class="instruction">JUMP OVER ALIENS!</div>
+                </div>
+
+                <!-- Game Over Overlay -->
+                <div class="game-overlay" id="game-over">
+                    <div class="game-over-text">GAME OVER</div>
+                    <div class="final-score" id="final-score">SCORE: 00000</div>
+                    <button class="restart-btn" id="restart-btn">RETRY</button>
+                </div>
+            </div>
+
+            <!-- Mobile Jump Button -->
+            <div class="mobile-controls">
+                <button class="jump-btn" id="jump-btn">JUMP</button>
+            </div>
+
+            <p class="keyboard-hint">
+                <kbd>SPACE</kbd>/<kbd>↑</kbd> Jump (x2) &nbsp; <kbd>↓</kbd> Duck
+            </p>
+        </main>
+    </div>
+
+
+
+    <script src="js/game.js?v=3"></script>
+</body>
+
+</html>

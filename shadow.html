@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>twmue - Box Shadow Builder</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="nav-menu">
+        <div class="nav-content">
+            <a href="index.html" class="nav-link">Tailwind Converter</a>
+            <a href="units.html" class="nav-link">Unit Converter</a>
+            <a href="svg.html" class="nav-link">SVG Editor</a>
+            <a href="colors.html" class="nav-link">Color Converter</a>
+            <a href="gradient.html" class="nav-link">Gradient</a>
+            <a href="shadow.html" class="nav-link active">Box Shadow</a>
+            <a href="lorem.html" class="nav-link">Lorem Ipsum</a>
+            <a href="game.html" class="nav-link">Game</a>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">twmue</div>
+            <div class="tagline">CSS Box Shadow Builder</div>
+            <div class="brand-badge">Tools We Must Use Everyday</div>
+        </header>
+
+        <main class="shadow-workspace panel">
+            <!-- Preview -->
+            <div class="shadow-preview-container">
+                <div class="shadow-preview-box" id="shadow-preview"></div>
+            </div>
+
+            <!-- Controls -->
+            <div class="shadow-controls">
+                <div class="control-row">
+                    <div class="control-group">
+                        <label class="unit-label">X Offset</label>
+                        <input type="range" id="offset-x" min="-50" max="50" value="5" class="slider">
+                        <span id="offset-x-val">5px</span>
+                    </div>
+                    <div class="control-group">
+                        <label class="unit-label">Y Offset</label>
+                        <input type="range" id="offset-y" min="-50" max="50" value="5" class="slider">
+                        <span id="offset-y-val">5px</span>
+                    </div>
+                </div>
+                <div class="control-row">
+                    <div class="control-group">
+                        <label class="unit-label">Blur</label>
+                        <input type="range" id="blur" min="0" max="100" value="20" class="slider">
+                        <span id="blur-val">20px</span>
+                    </div>
+                    <div class="control-group">
+                        <label class="unit-label">Spread</label>
+                        <input type="range" id="spread" min="-50" max="50" value="0" class="slider">
+                        <span id="spread-val">0px</span>
+                    </div>
+                </div>
+                <div class="control-row">
+                    <div class="control-group">
+                        <label class="unit-label">Color</label>
+                        <input type="color" id="shadow-color" value="#000000" class="color-picker-large">
+                    </div>
+                    <div class="control-group">
+                        <label class="unit-label">Opacity</label>
+                        <input type="range" id="opacity" min="0" max="100" value="30" class="slider">
+                        <span id="opacity-val">30%</span>
+                    </div>
+                    <div class="control-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="inset"> Inset
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output -->
+            <div class="output-section">
+                <label class="unit-label">CSS Output</label>
+                <div class="input-wrapper">
+                    <input type="text" id="shadow-output" class="unit-field code-output" readonly>
+                    <button class="action-btn copy-btn" id="copy-shadow"><i data-lucide="copy"></i> Copy</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Star Wars Background -->
+    <div class="star-field">
+        <div class="stars-1"></div>
+        <div class="stars-2"></div>
+        <div class="stars-3"></div>
+    </div>
+
+    <script src="js/shadow.js"></script>
+</body>
+
+</html>

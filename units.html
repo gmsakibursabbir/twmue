@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>twmue - Unit Converter</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="nav-menu">
+        <div class="nav-content">
+            <a href="index.html" class="nav-link">Tailwind Converter</a>
+            <a href="units.html" class="nav-link active">Unit Converter</a>
+            <a href="svg.html" class="nav-link">SVG Editor</a>
+            <a href="colors.html" class="nav-link">Color Converter</a>
+            <a href="gradient.html" class="nav-link">Gradient</a>
+            <a href="shadow.html" class="nav-link">Box Shadow</a>
+            <a href="lorem.html" class="nav-link">Lorem Ipsum</a>
+            <a href="game.html" class="nav-link">Game</a>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">twmue</div>
+            <div class="tagline">Pixel perfect unit conversion</div>
+            <div class="brand-badge">Tools We Must Use Everyday</div>
+        </header>
+
+        <main>
+            <div class="converter-container panel">
+                <div class="unit-row">
+                    <div class="unit-input-group">
+                        <label class="unit-label">Pixels (px)</label>
+                        <input type="number" id="px-input" class="unit-field" placeholder="16" value="16">
+                    </div>
+
+                    <div class="swap-icon">
+                        <i data-lucide="arrow-left-right"></i>
+                    </div>
+
+                    <div class="unit-input-group">
+                        <label class="unit-label">REM</label>
+                        <input type="number" id="rem-input" class="unit-field" placeholder="1" value="1">
+                    </div>
+                </div>
+
+                <div class="base-size-control">
+                    <span>Base Size:</span>
+                    <input type="number" id="base-size" class="base-input" value="16">
+                    <span>px</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Star Wars Background -->
+    <div class="star-field">
+        <div class="stars-1"></div>
+        <div class="stars-2"></div>
+        <div class="stars-3"></div>
+    </div>
+
+    <script src="js/units.js"></script>
+</body>
+
+</html>

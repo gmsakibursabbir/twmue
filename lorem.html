@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>twmue - Lorem Ipsum Generator</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="nav-menu">
+        <div class="nav-content">
+            <a href="index.html" class="nav-link">Tailwind Converter</a>
+            <a href="units.html" class="nav-link">Unit Converter</a>
+            <a href="svg.html" class="nav-link">SVG Editor</a>
+            <a href="colors.html" class="nav-link">Color Converter</a>
+            <a href="gradient.html" class="nav-link">Gradient</a>
+            <a href="shadow.html" class="nav-link">Box Shadow</a>
+            <a href="lorem.html" class="nav-link active">Lorem Ipsum</a>
+            <a href="game.html" class="nav-link">Game</a>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">twmue</div>
+            <div class="tagline">Lorem Ipsum Generator</div>
+            <div class="brand-badge">Tools We Must Use Everyday</div>
+        </header>
+
+        <main class="lorem-workspace panel">
+            <!-- Controls -->
+            <div class="lorem-controls">
+                <div class="control-group">
+                    <label class="unit-label">Type</label>
+                    <select id="lorem-type" class="unit-field">
+                        <option value="paragraphs">Paragraphs</option>
+                        <option value="sentences">Sentences</option>
+                        <option value="words">Words</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label class="unit-label">Count</label>
+                    <input type="number" id="lorem-count" class="unit-field" value="3" min="1" max="50">
+                </div>
+                <button class="action-btn primary" id="generate-btn">
+                    <i data-lucide="sparkles"></i>
+                    <span>Generate</span>
+                </button>
+                <button class="action-btn" id="copy-lorem">
+                    <i data-lucide="copy"></i>
+                    <span>Copy</span>
+                </button>
+            </div>
+
+            <!-- Output -->
+            <div class="lorem-output" id="lorem-output">
+                <p>Click "Generate" to create placeholder text...</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Star Wars Background -->
+    <div class="star-field">
+        <div class="stars-1"></div>
+        <div class="stars-2"></div>
+        <div class="stars-3"></div>
+    </div>
+
+    <script src="js/lorem.js"></script>
+</body>
+
+</html>

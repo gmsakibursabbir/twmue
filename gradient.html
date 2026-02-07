@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>twmue - Gradient Generator</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="nav-menu">
+        <div class="nav-content">
+            <a href="index.html" class="nav-link">Tailwind Converter</a>
+            <a href="units.html" class="nav-link">Unit Converter</a>
+            <a href="svg.html" class="nav-link">SVG Editor</a>
+            <a href="colors.html" class="nav-link">Color Converter</a>
+            <a href="gradient.html" class="nav-link active">Gradient</a>
+            <a href="shadow.html" class="nav-link">Box Shadow</a>
+            <a href="lorem.html" class="nav-link">Lorem Ipsum</a>
+            <a href="game.html" class="nav-link">Game</a>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">twmue</div>
+            <div class="tagline">CSS Gradient Generator</div>
+            <div class="brand-badge">Tools We Must Use Everyday</div>
+        </header>
+
+        <main class="gradient-workspace panel">
+            <!-- Preview -->
+            <div class="gradient-preview" id="gradient-preview"></div>
+
+            <!-- Controls -->
+            <div class="gradient-controls">
+                <!-- Type -->
+                <div class="control-group">
+                    <label class="unit-label">Type</label>
+                    <select id="gradient-type" class="unit-field">
+                        <option value="linear">Linear</option>
+                        <option value="radial">Radial</option>
+                        <option value="conic">Conic</option>
+                    </select>
+                </div>
+
+                <!-- Angle (for linear) -->
+                <div class="control-group" id="angle-control">
+                    <label class="unit-label">Angle</label>
+                    <input type="range" id="gradient-angle" min="0" max="360" value="90" class="slider">
+                    <span id="angle-value">90°</span>
+                </div>
+
+                <!-- Color Stops -->
+                <div class="control-group">
+                    <label class="unit-label">Color 1</label>
+                    <input type="color" id="color1" value="#3b82f6" class="color-picker-large">
+                </div>
+                <div class="control-group">
+                    <label class="unit-label">Color 2</label>
+                    <input type="color" id="color2" value="#8b5cf6" class="color-picker-large">
+                </div>
+                <div class="control-group">
+                    <label class="unit-label">Color 3 (Optional)</label>
+                    <input type="color" id="color3" value="#ec4899" class="color-picker-large">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="use-color3"> Enable
+                    </label>
+                </div>
+            </div>
+
+            <!-- Output -->
+            <div class="output-section">
+                <label class="unit-label">CSS Output</label>
+                <div class="input-wrapper">
+                    <input type="text" id="gradient-output" class="unit-field code-output" readonly>
+                    <button class="action-btn copy-btn" id="copy-gradient"><i data-lucide="copy"></i> Copy</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Star Wars Background -->
+    <div class="star-field">
+        <div class="stars-1"></div>
+        <div class="stars-2"></div>
+        <div class="stars-3"></div>
+    </div>
+
+    <script src="js/gradient.js"></script>
+</body>
+
+</html>

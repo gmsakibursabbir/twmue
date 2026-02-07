@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>twmue - Tools We Must Use Everyday</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="nav-menu">
+        <div class="nav-content">
+            <a href="index.html" class="nav-link active">Tailwind Converter</a>
+            <a href="units.html" class="nav-link">Unit Converter</a>
+            <a href="svg.html" class="nav-link">SVG Editor</a>
+            <a href="colors.html" class="nav-link">Color Converter</a>
+            <a href="gradient.html" class="nav-link">Gradient</a>
+            <a href="shadow.html" class="nav-link">Box Shadow</a>
+            <a href="lorem.html" class="nav-link">Lorem Ipsum</a>
+            <a href="game.html" class="nav-link">Game</a>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">twmue</div>
+            <div class="tagline">Instantly convert Tailwind classes to vanilla CSS</div>
+            <div class="brand-badge">Tools We Must Use Everyday</div>
+        </header>
+
+        <main>
+            <div class="editor-container">
+                <!-- Input Section -->
+                <div class="panel input-panel">
+                    <div class="panel-header">
+                        <span>Tailwind Classes</span>
+                        <div class="actions">
+                            <button id="clear-btn" class="action-btn" aria-label="Clear">
+                                <i data-lucide="trash-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="tw-input"
+                        placeholder="e.g. text-lg font-bold text-blue-500 p-4 rounded-xl hover:bg-blue-600 transition-colors"
+                        spellcheck="false"></textarea>
+                </div>
+
+                <!-- Output Section -->
+                <div class="panel output-panel">
+                    <div class="panel-header">
+                        <span>CSS Output</span>
+                        <div class="actions">
+                            <span id="copy-feedback" class="feedback">Copied!</span>
+                            <button id="copy-btn" class="action-btn primary" aria-label="Copy CSS">
+                                <i data-lucide="copy"></i>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="code-wrapper">
+                        <pre><code id="css-output" class="language-css">/* CSS will appear here */</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="status-bar">
+                <span id="status-text">Ready to convert</span>
+                <span class="version">v1.0.0</span>
+            </div>
+        </main>
+    </div>
+
+    <!-- Blackhole Background -->
+    <!-- 3D Blackhole Background -->
+    <!-- Star Wars Background -->
+    <div class="star-field">
+        <div class="stars-1"></div>
+        <div class="stars-2"></div>
+        <div class="stars-3"></div>
+    </div>
+
+    <!-- Tailwind-to-CSS (Browser Bundle) -->
+    <script src="https://cdn.jsdelivr.net/npm/tw-to-css@0.0.12/dist/cdn.min.js"></script>
+    <script src="js/script.js"></script>
+</body>
+
+</html>

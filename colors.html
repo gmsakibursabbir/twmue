@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>twmue - Color Converter</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="nav-menu">
+        <div class="nav-content">
+            <a href="index.html" class="nav-link">Tailwind Converter</a>
+            <a href="units.html" class="nav-link">Unit Converter</a>
+            <a href="svg.html" class="nav-link">SVG Editor</a>
+            <a href="colors.html" class="nav-link active">Color Converter</a>
+            <a href="gradient.html" class="nav-link">Gradient</a>
+            <a href="shadow.html" class="nav-link">Box Shadow</a>
+            <a href="lorem.html" class="nav-link">Lorem Ipsum</a>
+            <a href="game.html" class="nav-link">Game</a>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">twmue</div>
+            <div class="tagline">Convert Colors Instantly</div>
+            <div class="brand-badge">Tools We Must Use Everyday</div>
+        </header>
+
+        <main class="converter-container panel">
+            <!-- Visual Preview -->
+            <div class="color-preview-large" id="color-visualizer">
+                <span class="color-name-display" id="color-name">Black</span>
+            </div>
+
+            <div class="color-inputs">
+                <!-- Hex -->
+                <div class="unit-input-group">
+                    <label class="unit-label">HEX</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="hex-input" class="unit-field color-field" placeholder="#000000"
+                            value="#000000">
+                        <button class="action-btn copy-btn" data-target="hex-input"><i data-lucide="copy"></i></button>
+                    </div>
+                </div>
+
+                <!-- RGB -->
+                <div class="unit-input-group">
+                    <label class="unit-label">RGB</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="rgb-input" class="unit-field color-field" placeholder="rgb(0, 0, 0)"
+                            value="rgb(0, 0, 0)">
+                        <button class="action-btn copy-btn" data-target="rgb-input"><i data-lucide="copy"></i></button>
+                    </div>
+                </div>
+
+                <!-- RGBA -->
+                <div class="unit-input-group">
+                    <label class="unit-label">RGBA</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="rgba-input" class="unit-field color-field" placeholder="rgba(0, 0, 0, 1)"
+                            value="rgba(0, 0, 0, 1)">
+                        <button class="action-btn copy-btn" data-target="rgba-input"><i data-lucide="copy"></i></button>
+                    </div>
+                </div>
+
+                <!-- HSL -->
+                <div class="unit-input-group">
+                    <label class="unit-label">HSL</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="hsl-input" class="unit-field color-field" placeholder="hsl(0, 0%, 0%)"
+                            value="hsl(0, 0%, 0%)">
+                        <button class="action-btn copy-btn" data-target="hsl-input"><i data-lucide="copy"></i></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Star Wars Background -->
+    <div class="star-field">
+        <div class="stars-1"></div>
+        <div class="stars-2"></div>
+        <div class="stars-3"></div>
+    </div>
+
+    <script src="js/colors.js?v=1.0.3"></script>
+</body>
+
+</html>
